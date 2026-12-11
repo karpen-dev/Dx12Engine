@@ -9,7 +9,7 @@ commands = json.loads(database.read_text(encoding="utf-8"))
 
 def is_third_party(command):
     source_path = command["file"].replace("\\", "/").lower()
-    return "/libs/" in f"/{source_path.lstrip('/')}"
+    return "libs" in source_path.split("/")
 
 
 filtered_commands = [command for command in commands if not is_third_party(command)]

@@ -1,1 +1,2 @@
+HeaderFilterRegex: '.*'
 ExcludeHeaderFilterRegex: '.*(/libs/|/d3dx12\.h$).*'

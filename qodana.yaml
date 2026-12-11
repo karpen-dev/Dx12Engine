@@ -3,7 +3,10 @@ linter: jetbrains/qodana-clang:2026.3
 profile:
   name: qodana.starter
 bootstrap: |
-  apt-get update && apt-get install -y mingw-w64
+  set -e
+  mkdir -p /var/lib/apt/lists/partial
+  apt-get update
+  apt-get install -y --no-install-recommends mingw-w64
   cmake -S . -B build \
     -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
     -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake

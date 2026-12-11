@@ -148,6 +148,7 @@ namespace DX12 {
         if (deltaTime < 0.0001f) deltaTime = 0.0001f;
 
         m_scene->update(deltaTime);
+        m_physics.update(*m_scene);
         m_camera->update(deltaTime);
 
         m_window->endFrame();

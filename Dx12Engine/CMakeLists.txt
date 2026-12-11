@@ -33,6 +33,8 @@ add_library(Dx12EngineCore SHARED
 		core/pipeline/Pipeline.cpp
 		core/camera/Camera.hpp
 		core/camera/Camera.cpp
+		core/physics/PhysicsSystem.hpp
+		core/physics/PhysicsSystem.cpp
 		core/renderer/Renderer.hpp
 		core/renderer/Renderer.cpp
 		core/engine/Engine.hpp

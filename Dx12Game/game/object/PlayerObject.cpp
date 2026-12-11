@@ -1,7 +1,5 @@
 #include "PlayerObject.hpp"
 
-#include <algorithm>
-
 namespace Dx12Game {
 
     void PlayerObject::onAdd() {
@@ -54,11 +52,6 @@ namespace Dx12Game {
             DirectX::XMStoreFloat3(&p, currentPos);
         }
 
-        constexpr float roomHalfWidth = 5.0f;
-        constexpr float roomHalfDepth = 7.0f;
-        constexpr float wallClearance = 0.4f;
-        p.x = std::clamp(p.x, -roomHalfWidth + wallClearance, roomHalfWidth - wallClearance);
-        p.z = std::clamp(p.z, -roomHalfDepth + wallClearance, roomHalfDepth - wallClearance);
         t.setPosition(p.x, p.y, p.z);
 
         t.setRotation(0.0f, -camera.getYaw(), 0.0f);

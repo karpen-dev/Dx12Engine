@@ -36,6 +36,49 @@ LONG WINAPI unhandledExceptionHandler(EXCEPTION_POINTERS* exceptionInfo) {
     return EXCEPTION_EXECUTE_HANDLER;
 }
 
+void drawColliderDebug(const DX12::Engine& engine) {
+    const auto& colliders = engine.getPhysics().getDebugColliders();
+    const auto view = engine.getCamera().getViewMatrix();
+    const auto& projectionMatrix = engine.getCamera().getProjectionMatrix();
+
+    const DirectX::XMMATRIX world = DirectX::XMMatrixIdentity();
+    const ImVec2 viewport = ImGui::GetIO().DisplaySize;
+
+    const ImU32 staticColor = IM_COL32(80, 255, 140, 220);
+    const ImU32 dynamicColor = IM_COL32(255, 100, 80, 230);
+
+    constexpr int edges[12][2] = {
+        {0, 1}, {0, 2}, {0, 4}, {1, 3}, {1, 5}, {2, 3},
+        {2, 6}, {3, 7}, {4, 5}, {4, 6}, {5, 7}, {6, 7}
+    };
+
+    for (const auto& collider : colliders) {
+        DirectX::XMFLOAT3 corners[8];
+        for (int i = 0; i < 8; ++i) {
+            const DirectX::XMFLOAT3 point = {
+                collider.center.x + ((i & 1) ? collider.halfExtents.x : -collider.halfExtents.x),
+                collider.center.y + ((i & 2) ? collider.halfExtents.y : -collider.halfExtents.y),
+                collider.center.z + ((i & 4) ? collider.halfExtents.z : -collider.halfExtents.z)
+            };
+            const DirectX::XMVECTOR projected = DirectX::XMVector3Project(
+                DirectX::XMLoadFloat3(&point), 0.0f, 0.0f, viewport.x, viewport.y,
+                0.0f, 1.0f, DirectX::XMLoadFloat4x4(&projectionMatrix), view, world);
+            DirectX::XMStoreFloat3(&corners[i], projected);
+        }
+
+        const ImU32 color = collider.isStatic ? staticColor : dynamicColor;
+        auto* drawList = ImGui::GetForegroundDrawList();
+        for (const auto& edge : edges) {
+            const auto& a = corners[edge[0]];
+            const auto& b = corners[edge[1]];
+            if (a.z < 0.0f || a.z > 1.0f || b.z < 0.0f || b.z > 1.0f) {
+                continue;
+            }
+            drawList->AddLine(ImVec2(a.x, a.y), ImVec2(b.x, b.y), color, 2.0f);
+        }
+    }
+}
+
 int main() {
     AllocConsole();
 
@@ -97,6 +140,21 @@ int main() {
 
             DX12::GuiAPI::separator();
 
+            auto& physics = engine.getPhysics();
+            bool physicsEnabled = physics.isEnabled();
+
+            if (DX12::GuiAPI::checkbox("Physics enabled", &physicsEnabled)) {
+                physics.setEnabled(physicsEnabled);
+            }
+
+            bool showColliders = physics.isDebugDrawEnabled();
+            if (DX12::GuiAPI::checkbox("Show colliders", &showColliders)) {
+                physics.setDebugDrawEnabled(showColliders);
+            }
+
+            DX12::GuiAPI::text("Box colliders: %zu", physics.getDebugColliders().size());
+
+            DX12::GuiAPI::separator();
             DX12::GuiAPI::plotLines(
                 " ",
                 engine.getFPSHistory(),
@@ -119,6 +177,10 @@ int main() {
             }
 
             DX12::GuiAPI::endWindow();
+        }
+
+        if (engine.getPhysics().isDebugDrawEnabled()) {
+            drawColliderDebug(engine);
         }
     });
 

@@ -16,6 +16,7 @@
 #include "../scene/Scene.hpp"
 #include "../renderer/Renderer.hpp"
 #include "../camera/Camera.hpp"
+#include "../physics/PhysicsSystem.hpp"
 
 #ifdef DX12_ENGINE_EXPORTS
     #define DX12_ENGINE_API __declspec(dllexport)
@@ -59,6 +60,9 @@ namespace DX12 {
         Camera& getCamera() noexcept { return *m_camera; }
         const Camera& getCamera() const noexcept { return *m_camera; }
 
+        PhysicsSystem& getPhysics() noexcept { return m_physics; }
+        const PhysicsSystem& getPhysics() const noexcept { return m_physics; }
+
         void setUICallback(std::function<void()> callback) {
             m_uiCallback = callback;
         }
@@ -79,6 +83,7 @@ namespace DX12 {
         std::unique_ptr<DX12::Scene> m_scene;
         std::unique_ptr<Renderer> m_renderer;
         std::unique_ptr<Camera> m_camera;
+        PhysicsSystem m_physics;
 
         std::chrono::steady_clock::time_point m_lastFrameTime;
         bool m_running = false;

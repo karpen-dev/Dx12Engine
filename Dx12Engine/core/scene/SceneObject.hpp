@@ -10,6 +10,13 @@ namespace DX12 {
 
     class GraphicsDevice;
 
+    struct BoxCollider {
+        DirectX::XMFLOAT3 halfExtents = {0.5f, 0.5f, 0.5f};
+        DirectX::XMFLOAT3 centerOffset = {0.0f, 0.0f, 0.0f};
+        bool isStatic = false;
+        bool enabled = true;
+    };
+
     class SceneObject {
     public:
         virtual ~SceneObject() = default;
@@ -32,10 +39,26 @@ namespace DX12 {
         bool isActive() const { return m_active; }
         void setActive(bool active) { m_active = active; }
 
+        void setBoxCollider(const DirectX::XMFLOAT3& halfExtents,
+                            bool isStatic = false,
+                            const DirectX::XMFLOAT3& centerOffset = {0.0f, 0.0f, 0.0f}) {
+            m_boxCollider.halfExtents = halfExtents;
+            m_boxCollider.centerOffset = centerOffset;
+            m_boxCollider.isStatic = isStatic;
+            m_boxCollider.enabled = true;
+            m_hasBoxCollider = true;
+        }
+
+        BoxCollider* getBoxCollider() { return m_hasBoxCollider ? &m_boxCollider : nullptr; }
+        const BoxCollider* getBoxCollider() const { return m_hasBoxCollider ? &m_boxCollider : nullptr; }
+        void removeBoxCollider() { m_hasBoxCollider = false; }
+
     protected:
         std::string m_name;
         Transform m_transform;
         bool m_active = true;
+        BoxCollider m_boxCollider;
+        bool m_hasBoxCollider = false;
     };
 
 }

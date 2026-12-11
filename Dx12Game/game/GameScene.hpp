@@ -29,6 +29,7 @@ namespace Dx12Game {
                 return;
             }
             m_player_object->getTransform().setPosition(0.0f, 0.0f, 4.0f);
+            m_player_object->setBoxCollider({0.3f, 0.9f, 0.3f}, false, {0.0f, 0.9f, 0.0f});
 
             constexpr float roomWidth = 10.0f;
             constexpr float roomDepth = 14.0f;
@@ -51,12 +52,19 @@ namespace Dx12Game {
                 return;
             }
 
+            getObject("BackWall")->setBoxCollider({halfWidth, wallY, 0.1f}, true);
+            getObject("FrontWall")->setBoxCollider({halfWidth, wallY, 0.1f}, true);
+            getObject("LeftWall")->setBoxCollider({0.1f, wallY, halfDepth}, true);
+            getObject("RightWall")->setBoxCollider({0.1f, wallY, halfDepth}, true);
+
             auto* showcase = addMeshRenderer("Showcase");
             if (!showcase || !showcase->createMesh(device, DX12::MeshType::Pyramid)) {
                 ConsoleLogger::error("Failed to create showcase object");
                 return;
             }
+
             showcase->getTransform().setPosition(0.0f, 0.5f, -3.0f);
+            showcase->setBoxCollider({0.7f, 0.7f, 0.7f}, true);
 
             ConsoleLogger::success("First-person room loaded with a stationary showcase object");
         }

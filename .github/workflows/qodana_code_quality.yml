@@ -24,7 +24,6 @@ jobs:
         with:
           pr-mode: false
           args: --compile-commands build/qodana_compile_commands.json
-          upload-result: true
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN_1866124182 }}
           QODANA_ENDPOINT: 'https://qodana.cloud'

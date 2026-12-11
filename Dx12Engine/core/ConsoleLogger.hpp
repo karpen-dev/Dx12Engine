@@ -1,12 +1,14 @@
-#pragma once
+#ifndef DX12_ENGINE_CORE_CONSOLE_LOGGER_HPP
+#define DX12_ENGINE_CORE_CONSOLE_LOGGER_HPP
 
 #include <iostream>
 #include <string>
+#include <cstdint>
 #include <windows.h>
 
 class ConsoleLogger {
 public:
-    enum class Color {
+    enum class Color : std::uint8_t {
         Default = 7,
         Red = 12,
         Green = 10,
@@ -17,7 +19,7 @@ public:
 
     static void setColor(Color color) {
         HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
-        SetConsoleTextAttribute(hConsole, static_cast<WORD>(color));
+        SetConsoleTextAttribute(hConsole, static_cast<WORD>(static_cast<std::uint8_t>(color)));
     }
 
     static void resetColor() {
@@ -61,3 +63,5 @@ public:
 #endif
     }
 };
+
+#endif

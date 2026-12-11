@@ -8,13 +8,9 @@ linter: qodana-clang
 bootstrap: |
   set -eux
   cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+  python3 .github/scripts/filter_qodana_compdb.py
   
 profile:
   name: qodana.recommended
 include:
   - name: CheckDependencyLicenses
-exclude:
-  - name: All
-    paths:
-      - Dx12Engine/libs
-      - Dx12Engine/core/d3dx12.h

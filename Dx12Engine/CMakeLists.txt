@@ -10,14 +10,16 @@ if(WIN32)
 	add_compile_definitions(DX12_ENGINE_EXPORTS)
 endif()
 
-find_path(D3D12_INCLUDE_DIR d3d12.h)
-find_path(DXGI_INCLUDE_DIR dxgi.h)
-find_path(D3DCOMPILER_INCLUDE_DIR d3dcompiler.h)
+if(WIN32)
+	find_path(D3D12_INCLUDE_DIR d3d12.h)
+	find_path(DXGI_INCLUDE_DIR dxgi.h)
+	find_path(D3DCOMPILER_INCLUDE_DIR d3dcompiler.h)
 
-find_library(D3D12_LIBRARY d3d12.lib)
-find_library(DXGI_LIBRARY dxgi.lib)
-find_library(D3DCOMPILER_LIBRARY d3dcompiler.lib)
-find_library(DXGUID_LIBRARY dxguid.lib)
+	find_library(D3D12_LIBRARY d3d12.lib)
+	find_library(DXGI_LIBRARY dxgi.lib)
+	find_library(D3DCOMPILER_LIBRARY d3dcompiler.lib)
+	find_library(DXGUID_LIBRARY dxguid.lib)
+endif()
 
 add_library(Dx12EngineCore SHARED
 		core/Types.hpp
@@ -69,20 +71,25 @@ add_library(Dx12EngineCore SHARED
 
 target_include_directories(Dx12EngineCore PUBLIC
 		${CMAKE_CURRENT_SOURCE_DIR}
-		${D3D12_INCLUDE_DIR}
-		${DXGI_INCLUDE_DIR}
-		${D3DCOMPILER_INCLUDE_DIR}
 
 		${CMAKE_CURRENT_SOURCE_DIR}/libs/imgui
 		${CMAKE_CURRENT_SOURCE_DIR}/libs/imgui/backends
 )
 
-target_link_libraries(Dx12EngineCore
-		${D3D12_LIBRARY}
-		${DXGI_LIBRARY}
-		${D3DCOMPILER_LIBRARY}
-		${DXGUID_LIBRARY}
-)
+if(WIN32)
+	target_include_directories(Dx12EngineCore PUBLIC
+			${D3D12_INCLUDE_DIR}
+			${DXGI_INCLUDE_DIR}
+			${D3DCOMPILER_INCLUDE_DIR}
+	)
+
+	target_link_libraries(Dx12EngineCore
+			${D3D12_LIBRARY}
+			${DXGI_LIBRARY}
+			${D3DCOMPILER_LIBRARY}
+			${DXGUID_LIBRARY}
+	)
+endif()
 
 if(WIN32)
 	target_compile_definitions(Dx12EngineCore PRIVATE DX12_ENGINE_EXPORTS)

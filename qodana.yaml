@@ -1,9 +1,15 @@
+####################################################################################################################
+# WARNING: Do not store sensitive information in this file, as its contents will be included in the Qodana report. #
+####################################################################################################################
+
 version: "1.0"
-linter: jetbrains/qodana-clang:2026.3
-profile:
-  name: qodana.starter
+linter: qodana-clang
+
 bootstrap: |
-  apt-get update && apt-get install -y mingw-w64
-  cmake -S . -B build \
-    -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-    -DCMAKE_TOOLCHAIN_FILE=cmake/mingw-w64.cmake
+  set -eux
+  cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+profile:
+  name: qodana.recommended
+include:
+  - name: CheckDependencyLicenses

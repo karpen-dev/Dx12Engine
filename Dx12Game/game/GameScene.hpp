@@ -20,57 +20,75 @@ namespace Dx12Game {
         explicit GameScene(DX12::Engine& engine) : m_engine(engine) {}
 
         void load() override {
-            ConsoleLogger::info("Loading game scene...");
+            ConsoleLogger::info("Loading first-person demo scene...");
 
-            ConsoleLogger::info("Getting device...");
             auto& device = m_engine.getGraphicsDevice();
-
             m_player_object = addObject<PlayerObject>("Player", m_engine);
-
             if (!m_player_object) {
                 ConsoleLogger::error("Failed to create PlayerObject");
                 return;
             }
+            m_player_object->getTransform().setPosition(0.0f, 0.0f, 4.0f);
 
-            auto* playerMesh = addMeshRenderer("PlayerVisual");
-            if (playerMesh && playerMesh->createMesh(device, DX12::MeshType::Cube)) {
-                playerMesh->getTransform().setParent(&m_player_object->getTransform());
-                playerMesh->getTransform().setPosition(0.0f, 0.0f, 0.0f);
-            }
+            constexpr float roomWidth = 10.0f;
+            constexpr float roomDepth = 14.0f;
+            constexpr float roomHeight = 4.0f;
+            constexpr float wallY = roomHeight * 0.5f;
+            constexpr float halfWidth = roomWidth * 0.5f;
+            constexpr float halfDepth = roomDepth * 0.5f;
 
-            auto* pyramid = addMeshRenderer("Pyramid");
-            if (!pyramid || !pyramid->createMesh(device, DX12::MeshType::Pyramid)) {
-                ConsoleLogger::error("Failed to create Pyramid");
+            if (!addPlane(device, "Floor", roomWidth, roomDepth,
+                          0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f) ||
+                !addPlane(device, "BackWall", roomWidth, roomHeight,
+                          0.0f, wallY, -halfDepth, 90.0f, 0.0f, 0.0f) ||
+                !addPlane(device, "FrontWall", roomWidth, roomHeight,
+                          0.0f, wallY, halfDepth, 90.0f, 0.0f, 0.0f) ||
+                !addPlane(device, "LeftWall", roomHeight, roomDepth,
+                          -halfWidth, wallY, 0.0f, 0.0f, 0.0f, 90.0f) ||
+                !addPlane(device, "RightWall", roomHeight, roomDepth,
+                          halfWidth, wallY, 0.0f, 0.0f, 0.0f, 90.0f)) {
+                ConsoleLogger::error("Failed to create demo room geometry");
                 return;
             }
 
-            pyramid->getTransform().setPosition(0.0f, 0.0f, 0.0f);
-            pyramid->getTransform().setRotation(0.0f, 0.0f, 0.0f);
-            ConsoleLogger::success("Added Pyramid at (0, 0, 0)");
-
-            ConsoleLogger::success("Test scene loaded successfully! Total objects: " +
-                                  std::to_string(getObjectCount()));
-
-            ConsoleLogger::info("Game scene loaded with objects");
-        }
-
-        void update(float deltaTime) override {
-            Scene::update(deltaTime);
-
-            if (auto* pyramid = getObject("Pyramid")) {
-                auto& t = pyramid->getTransform();
-                float angle = t.getRotation().y + deltaTime * 1.0f;
-                t.setRotation(0.0f, angle, 0.0f);
+            auto* showcase = addMeshRenderer("Showcase");
+            if (!showcase || !showcase->createMesh(device, DX12::MeshType::Pyramid)) {
+                ConsoleLogger::error("Failed to create showcase object");
+                return;
             }
+            showcase->getTransform().setPosition(0.0f, 0.5f, -3.0f);
+
+            ConsoleLogger::success("First-person room loaded with a stationary showcase object");
         }
 
         PlayerObject* getPlayerObject() noexcept { return m_player_object; }
         const PlayerObject* getPlayerObject() const noexcept { return m_player_object; }
 
     private:
+        bool addPlane(DX12::GraphicsDevice& device,
+                      const std::string& name,
+                      float width,
+                      float depth,
+                      float x,
+                      float y,
+                      float z,
+                      float pitch,
+                      float yaw,
+                      float roll) {
+            auto* plane = addMeshRenderer(name);
+            if (!plane || !plane->createMesh(device, DX12::MeshType::Plane, width, depth)) {
+                return false;
+            }
+
+            auto& transform = plane->getTransform();
+            transform.setPosition(x, y, z);
+            transform.setRotation(pitch, yaw, roll);
+            return true;
+        }
+
         DX12::Engine& m_engine;
         PlayerObject* m_player_object = nullptr;
     };
 }
 
-#endif //DX12ENGINE_BASESCENE_H
+#endif // DX12ENGINE_BASESCENE_H

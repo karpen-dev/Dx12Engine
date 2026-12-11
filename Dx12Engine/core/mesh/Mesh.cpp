@@ -66,6 +66,10 @@ namespace DX12 {
         return createFromData(device, ModelLoader::createPlane(width, depth));
     }
 
+    bool Mesh::createFromOBJ(const GraphicsDevice& device, const std::string& filename) {
+        return createFromData(device, ModelLoader::loadFromOBJ(filename));
+    }
+
     void Mesh::draw(const GraphicsDevice& device) const {
         auto commandList = device.getCommandList();
 

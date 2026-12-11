@@ -1,11 +1,83 @@
 #include "ModelLoader.hpp"
 
+#include <charconv>
 #include <cmath>
+#include <cstdint>
+#include <filesystem>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 
 namespace DX12
 {
+    namespace
+    {
+        struct OBJFaceVertex
+        {
+            size_t position = 0;
+            size_t normal = 0;
+            bool hasNormal = false;
+        };
+
+        bool parseOBJIndex(const std::string& value, size_t count, size_t& index)
+        {
+            int parsedIndex = 0;
+            const auto result = std::from_chars(value.data(), value.data() + value.size(), parsedIndex);
+            if (result.ec != std::errc{} || result.ptr != value.data() + value.size() || parsedIndex == 0)
+            {
+                return false;
+            }
+
+            if (parsedIndex > 0)
+            {
+                index = static_cast<size_t>(parsedIndex - 1);
+            }
+            else
+            {
+                const auto offset = static_cast<size_t>(-static_cast<int64_t>(parsedIndex));
+                if (offset > count)
+                {
+                    return false;
+                }
+                index = count - offset;
+            }
+
+            return index < count;
+        }
+
+        bool parseOBJFaceVertex(const std::string& token,
+                                size_t positionCount,
+                                size_t normalCount,
+                                OBJFaceVertex& vertex)
+        {
+            const size_t firstSlash = token.find('/');
+            const std::string position = token.substr(0, firstSlash);
+            if (!parseOBJIndex(position, positionCount, vertex.position))
+            {
+                return false;
+            }
+
+            if (firstSlash == std::string::npos)
+            {
+                return true;
+            }
+
+            const size_t secondSlash = token.find('/', firstSlash + 1);
+            if (secondSlash == std::string::npos || secondSlash + 1 == token.size())
+            {
+                return true;
+            }
+
+            const std::string normal = token.substr(secondSlash + 1);
+            if (!parseOBJIndex(normal, normalCount, vertex.normal))
+            {
+                return false;
+            }
+            vertex.hasNormal = true;
+            return true;
+        }
+    }
+
     DirectX::XMFLOAT3 normalize(const DirectX::XMFLOAT3& v) {
         const float len = sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
         if (len == 0.0f) return DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f);
@@ -226,7 +298,109 @@ namespace DX12
 
     MeshData ModelLoader::loadFromOBJ(const std::string& filename) {
         MeshData data;
-        // TODO: OBJ uploading
+        std::ifstream file(filename);
+        if (!file)
+        {
+            std::cerr << "[ERROR] Failed to open OBJ file: " << filename << std::endl;
+            return data;
+        }
+
+        data.name = std::filesystem::path(filename).stem().string();
+
+        std::vector<DirectX::XMFLOAT3> positions;
+        std::vector<DirectX::XMFLOAT3> normals;
+        std::string line;
+        size_t lineNumber = 0;
+        while (std::getline(file, line))
+        {
+            ++lineNumber;
+            std::istringstream lineStream(line);
+            std::string record;
+            lineStream >> record;
+
+            if (record.empty() || record[0] == '#')
+            {
+                continue;
+            }
+
+            if (record == "v")
+            {
+                DirectX::XMFLOAT3 position;
+                if (!(lineStream >> position.x >> position.y >> position.z))
+                {
+                    std::cerr << "[ERROR] Invalid vertex at " << filename << ':' << lineNumber << std::endl;
+                    return MeshData{};
+                }
+                positions.push_back(position);
+            }
+            else if (record == "vn")
+            {
+                DirectX::XMFLOAT3 normal;
+                if (!(lineStream >> normal.x >> normal.y >> normal.z))
+                {
+                    std::cerr << "[ERROR] Invalid normal at " << filename << ':' << lineNumber << std::endl;
+                    return MeshData{};
+                }
+                normals.push_back(normalize(normal));
+            }
+            else if (record == "f")
+            {
+                std::vector<OBJFaceVertex> face;
+                std::string token;
+                while (lineStream >> token)
+                {
+                    if (token[0] == '#')
+                    {
+                        break;
+                    }
+
+                    OBJFaceVertex vertex;
+                    if (!parseOBJFaceVertex(token, positions.size(), normals.size(), vertex))
+                    {
+                        std::cerr << "[ERROR] Invalid face index at " << filename << ':' << lineNumber << std::endl;
+                        return MeshData{};
+                    }
+                    face.push_back(vertex);
+                }
+
+                if (face.size() < 3)
+                {
+                    std::cerr << "[ERROR] Face has fewer than three vertices at " << filename << ':' << lineNumber
+                              << std::endl;
+                    return MeshData{};
+                }
+
+                for (size_t i = 1; i + 1 < face.size(); ++i)
+                {
+                    const OBJFaceVertex triangle[] = { face[0], face[i], face[i + 1] };
+                    Vertex vertices[3];
+                    for (size_t corner = 0; corner < 3; ++corner)
+                    {
+                        vertices[corner].position = positions[triangle[corner].position];
+                        vertices[corner].color = DirectX::XMFLOAT4(0.85f, 0.85f, 0.9f, 1.0f);
+                        vertices[corner].normal = DirectX::XMFLOAT3(0.0f, 0.0f, 0.0f);
+                    }
+
+                    const DirectX::XMFLOAT3 faceNormal =
+                        calculateFaceNormal(vertices[0], vertices[1], vertices[2]);
+                    for (size_t corner = 0; corner < 3; ++corner)
+                    {
+                        vertices[corner].normal = triangle[corner].hasNormal
+                            ? normals[triangle[corner].normal]
+                            : faceNormal;
+                        data.indices.push_back(static_cast<uint32_t>(data.vertices.size()));
+                        data.vertices.push_back(vertices[corner]);
+                    }
+                }
+            }
+        }
+
+        if (data.isEmpty())
+        {
+            std::cerr << "[ERROR] OBJ file contains no faces: " << filename << std::endl;
+            return MeshData{};
+        }
+
         return data;
     }
 }

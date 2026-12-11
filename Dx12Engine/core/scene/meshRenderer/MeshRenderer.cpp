@@ -28,6 +28,11 @@ namespace DX12 {
         }
     }
 
+    bool MeshRenderer::createMeshFromOBJ(const GraphicsDevice& device, const std::string& filename) {
+        m_mesh = std::make_unique<Mesh>();
+        return m_mesh->createFromOBJ(device, filename);
+    }
+
     void MeshRenderer::draw(const GraphicsDevice& device, const DirectX::XMMATRIX& viewProjection)
     {
         if (!m_mesh) return;

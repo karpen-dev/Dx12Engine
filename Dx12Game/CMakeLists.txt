@@ -21,6 +21,10 @@ target_include_directories(Game PRIVATE
 		${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
+target_compile_definitions(Game PRIVATE
+		"DX12_GAME_ASSET_DIRECTORY=\"$<TARGET_FILE_DIR:Game>/assets\""
+)
+
 target_link_libraries(Game
 		Dx12EngineCore
 )
@@ -33,6 +37,15 @@ if(WIN32)
 			COMMENT "Copying Dx12Engine.dll to output directory"
 	)
 endif()
+
+add_custom_command(TARGET Game POST_BUILD
+		COMMAND ${CMAKE_COMMAND} -E make_directory
+		"$<TARGET_FILE_DIR:Game>/assets/models"
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different
+		"${CMAKE_CURRENT_SOURCE_DIR}/assets/models/simple.obj"
+		"$<TARGET_FILE_DIR:Game>/assets/models/simple.obj"
+		COMMENT "Copying sample OBJ model to output directory"
+)
 
 if(MSVC)
 	target_compile_options(Game PRIVATE /EHsc /W4)

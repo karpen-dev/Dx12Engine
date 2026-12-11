@@ -46,16 +46,7 @@ namespace DX12 {
         const DirectX::XMFLOAT4X4& getProjectionMatrix() const;
 
         DirectX::XMMATRIX getViewMatrix() const {
-            float y = DirectX::XMConvertToRadians(m_yaw);
-            float p = DirectX::XMConvertToRadians(m_pitch);
-            DirectX::XMVECTOR offset = DirectX::XMVectorSet(
-                m_distance * cosf(p) * sinf(y),
-                m_distance * sinf(p),
-                m_distance * cosf(p) * cosf(y),
-                0);
-            DirectX::XMVECTOR target = DirectX::XMLoadFloat3(&m_target);
-            DirectX::XMVECTOR eye    = DirectX::XMVectorAdd(target, offset);
-            return DirectX::XMMatrixLookAtLH(eye, target, DirectX::XMVectorSet(0,1,0,0));
+            return DirectX::XMLoadFloat4x4(&m_viewMatrix);
         }
 
     private:
@@ -71,7 +62,7 @@ namespace DX12 {
         DirectX::XMFLOAT3 m_position;
         DirectX::XMFLOAT3 m_target;
 
-        float m_yaw = 0, m_pitch = 15.0f;
+        float m_yaw = 0, m_pitch = 0.0f;
         float speed = 5.0f;
         bool  m_dirty = true;
     };

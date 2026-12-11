@@ -48,18 +48,23 @@ namespace DX12
     }
 
     DirectX::XMFLOAT4X4 Transform::getMatrix() const {
-        if (m_matrixDirty) {
-            DirectX::XMMATRIX scaleMatrix = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
-            DirectX::XMMATRIX rotationMatrix = DirectX::XMMatrixRotationRollPitchYaw(m_rotation.x, m_rotation.y, m_rotation.z);
-            DirectX::XMMATRIX translationMatrix = DirectX::XMMatrixTranslation(m_position.x, m_position.y, m_position.z);
+        DirectX::XMMATRIX scaleMatrix = DirectX::XMMatrixScaling(m_scale.x, m_scale.y, m_scale.z);
+        DirectX::XMMATRIX rotationMatrix = DirectX::XMMatrixRotationRollPitchYaw(
+            DirectX::XMConvertToRadians(m_rotation.x),
+            DirectX::XMConvertToRadians(m_rotation.y),
+            DirectX::XMConvertToRadians(m_rotation.z)
+        );
+        DirectX::XMMATRIX translationMatrix = DirectX::XMMatrixTranslation(m_position.x, m_position.y, m_position.z);
+        DirectX::XMMATRIX result = scaleMatrix * rotationMatrix * translationMatrix;
 
-            DirectX::XMMATRIX result = scaleMatrix * rotationMatrix * translationMatrix;
-
-            DirectX::XMStoreFloat4x4(&m_cachedMatrix, result);
-            m_matrixDirty = false;
+        if (m_parent) {
+            DirectX::XMFLOAT4X4 parentMatrix = m_parent->getMatrix();
+            result *= DirectX::XMLoadFloat4x4(&parentMatrix);
         }
 
-        return m_cachedMatrix;
+        DirectX::XMFLOAT4X4 resultMatrix;
+        DirectX::XMStoreFloat4x4(&resultMatrix, result);
+        return resultMatrix;
     }
 
     const DirectX::XMFLOAT4X4& Transform::getWorldMatrix() {
@@ -71,9 +76,9 @@ namespace DX12
 
     void Transform::updateMatrix() {
         DirectX::XMMATRIX rotation = DirectX::XMMatrixRotationRollPitchYaw(
-            m_rotation.x,
-            m_rotation.y,
-            m_rotation.z
+            DirectX::XMConvertToRadians(m_rotation.x),
+            DirectX::XMConvertToRadians(m_rotation.y),
+            DirectX::XMConvertToRadians(m_rotation.z)
         );
 
         DirectX::XMMATRIX translate = DirectX::XMMatrixTranslation(
@@ -82,7 +87,17 @@ namespace DX12
             m_position.z
         );
 
-        DirectX::XMMATRIX world = rotation * translate;
+        DirectX::XMMATRIX scale = DirectX::XMMatrixScaling(
+            m_scale.x,
+            m_scale.y,
+            m_scale.z
+        );
+
+        DirectX::XMMATRIX world = scale * rotation * translate;
+        if (m_parent) {
+            DirectX::XMFLOAT4X4 parentMatrix = m_parent->getMatrix();
+            world *= DirectX::XMLoadFloat4x4(&parentMatrix);
+        }
         DirectX::XMStoreFloat4x4(&m_worldMatrix, world);
         m_matrixDirty = false;
     }

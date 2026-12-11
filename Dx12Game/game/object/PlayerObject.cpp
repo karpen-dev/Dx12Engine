@@ -1,5 +1,7 @@
 #include "PlayerObject.hpp"
 
+#include <algorithm>
+
 namespace Dx12Game {
 
     void PlayerObject::onAdd() {
@@ -18,7 +20,7 @@ namespace Dx12Game {
 
         if (mouse.captured) {
             const float sens = 0.15f;
-            camera.addYaw( mouse.dx * sens);
+            camera.addYaw(-mouse.dx * sens);
             camera.addPitch(-mouse.dy * sens);
         }
 
@@ -28,14 +30,15 @@ namespace Dx12Game {
         const float cp = cosf(pitchRad), sp = sinf(pitchRad);
 
         DirectX::XMVECTOR lookDir = DirectX::XMVectorSet(
-            -sy * cp,  sp,  -cy * cp,  0.0f);
+            sy * cp, sp, -cy * cp, 0.0f);
 
-        DirectX::XMVECTOR forward = DirectX::XMVectorSet(-sy, 0.0f, -cy, 0.0f);
-        DirectX::XMVECTOR right   = DirectX::XMVectorSet( cy, 0.0f, -sy, 0.0f);
+        DirectX::XMVECTOR forward = DirectX::XMVectorSet(sy, 0.0f, -cy, 0.0f);
+        DirectX::XMVECTOR right   = DirectX::XMVectorSet(-cy, 0.0f, sy, 0.0f);
 
         auto& t = getTransform();
         auto  p = t.getPosition();
-        const float s = 2.0f * deltaTime;
+        const float speed = window.isKeyDown(VK_SHIFT) ? 7.0f : 4.5f;
+        const float step = speed * deltaTime;
 
         DirectX::XMVECTOR moveDir = DirectX::XMVectorZero();
         if (window.isKeyDown('W')) moveDir = DirectX::XMVectorAdd(moveDir, forward);
@@ -47,10 +50,16 @@ namespace Dx12Game {
             moveDir = DirectX::XMVector3Normalize(moveDir);
             DirectX::XMVECTOR currentPos = DirectX::XMLoadFloat3(&p);
             currentPos = DirectX::XMVectorMultiplyAdd(
-                moveDir, DirectX::XMVectorReplicate(s), currentPos);
+                moveDir, DirectX::XMVectorReplicate(step), currentPos);
             DirectX::XMStoreFloat3(&p, currentPos);
-            t.setPosition(p.x, p.y, p.z);
         }
+
+        constexpr float roomHalfWidth = 5.0f;
+        constexpr float roomHalfDepth = 7.0f;
+        constexpr float wallClearance = 0.4f;
+        p.x = std::clamp(p.x, -roomHalfWidth + wallClearance, roomHalfWidth - wallClearance);
+        p.z = std::clamp(p.z, -roomHalfDepth + wallClearance, roomHalfDepth - wallClearance);
+        t.setPosition(p.x, p.y, p.z);
 
         t.setRotation(0.0f, -camera.getYaw(), 0.0f);
 

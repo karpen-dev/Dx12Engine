@@ -5,6 +5,7 @@
 #pragma once
 
 #include <memory>
+#include <string>
 
 #include "../Types.hpp"
 #include "../graphicsDevice/GraphicsDevice.hpp"
@@ -27,6 +28,7 @@ namespace DX12 {
         bool createCube(const GraphicsDevice& device, float size = 1.0f);
         bool createSphere(const GraphicsDevice& device, float radius = 0.5f, int segments = 16);
         bool createPlane(const GraphicsDevice& device, float width = 2.0f, float depth = 2.0f);
+        bool createFromOBJ(const GraphicsDevice& device, const std::string& filename);
 
         void draw(const GraphicsDevice& device) const;
 

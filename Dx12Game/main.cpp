@@ -84,13 +84,16 @@ int main() {
     }
 
     engine.setUICallback([&engine, scene = scene.get()]() {
-        ImGui::SetNextWindowSize(ImVec2(400.0f, 300.0f), ImGuiCond_Always);
+        ImGui::SetNextWindowSize(ImVec2(400.0f, 360.0f), ImGuiCond_Always);
 
         if (DX12::GuiAPI::beginWindow("Engine information")) {
 
             const float fps = engine.getFPS();
             DX12::GuiAPI::text("FPS: %.0f", fps);
             DX12::GuiAPI::text("Frame time: %.2f ms", fps > 0.0f ? 1000.0f / fps : 0.0f);
+            DX12::GuiAPI::separator();
+            DX12::GuiAPI::text("WASD: move | Shift: sprint");
+            DX12::GuiAPI::text("Double-click: capture mouse | Esc: release");
 
             DX12::GuiAPI::separator();
 
@@ -130,7 +133,7 @@ int main() {
         return 1;
     }
 
-    if (!engine.initialize(1024, 768, L"DirectX 12 Triangle Engine", std::move(scene))) {
+    if (!engine.initialize(1024, 768, L"DirectX 12 First-Person Demo", std::move(scene))) {
         ConsoleLogger::error("Failed to initialize engine!");
 
         ConsoleLogger::info("\nTroubleshooting tips:");
@@ -146,8 +149,8 @@ int main() {
 
     ConsoleLogger::success("Engine initialized successfully!");
     ConsoleLogger::info("\n=== Starting Main Loop ===");
-    ConsoleLogger::info("  - Triangle is rotating around Y axis");
-    ConsoleLogger::info("  - Press ESC to exit");
+    ConsoleLogger::info("  - WASD to move, Shift to sprint");
+    ConsoleLogger::info("  - Double-click to capture the mouse; ESC releases it");
     ConsoleLogger::info("  - Close window to exit");
     std::cout << "\n";
 

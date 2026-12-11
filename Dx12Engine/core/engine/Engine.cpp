@@ -105,8 +105,8 @@ namespace DX12 {
 
     void Engine::run() {
         ConsoleLogger::info("\n=== Starting Main Loop ===");
-        ConsoleLogger::info("  - Triangle is rotating around Y axis");
-        ConsoleLogger::info("  - Press ESC to exit");
+        ConsoleLogger::info("  - Move with WASD; hold Shift to sprint");
+        ConsoleLogger::info("  - Double-click to capture the mouse; ESC releases it");
         ConsoleLogger::info("  - Close window to exit");
         std::cout << "\n";
 

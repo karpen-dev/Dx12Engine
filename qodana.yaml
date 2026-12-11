@@ -4,6 +4,11 @@
 
 version: "1.0"
 linter: qodana-clang
+
+bootstrap: |
+  set -eux
+  cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+  
 profile:
   name: qodana.recommended
 include:

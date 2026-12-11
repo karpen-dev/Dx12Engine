@@ -111,6 +111,7 @@ namespace DX12
             info.vendorId = desc.VendorId;
             info.deviceId = desc.DeviceId;
 
+            std::wstring driverVersion;
             ComPtr<IDXGIAdapter3> adapter3;
             if (SUCCEEDED(adapter.As(&adapter3))) {
                 LARGE_INTEGER umdVersion;

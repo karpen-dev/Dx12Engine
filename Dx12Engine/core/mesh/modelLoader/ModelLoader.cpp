@@ -174,14 +174,14 @@ namespace DX12
         data.name = "Sphere";
 
         for (int i = 0; i <= segments; i++) {
-            const float phi = DirectX::XM_PI * static_cast<float>(i) / static_cast<float>(segments);
-            const float y = radius * cosf(phi);
-            const float sinPhi = sinf(phi);
+            float phi = DirectX::XM_PI * i / segments;
+            float y = radius * cos(phi);
+            float sinPhi = sin(phi);
 
             for (int j = 0; j <= segments; j++) {
-                const float theta = 2.0f * DirectX::XM_PI * static_cast<float>(j) / static_cast<float>(segments);
-                const float x = radius * sinPhi * cosf(theta);
-                const float z = radius * sinPhi * sinf(theta);
+                float theta = 2.0f * DirectX::XM_PI * j / segments;
+                float x = radius * sinPhi * cos(theta);
+                float z = radius * sinPhi * sin(theta);
 
                 Vertex vert;
                 vert.position = DirectX::XMFLOAT3(x, y, z);
@@ -221,8 +221,8 @@ namespace DX12
         MeshData data;
         data.name = "Plane";
 
-        const float halfW = width * 0.5f;
-        const float halfD = depth * 0.5f;
+        float halfW = width * 0.5f;
+        float halfD = depth * 0.5f;
 
         data.vertices = {
             { DirectX::XMFLOAT3(-halfW, 0.0f, -halfD), DirectX::XMFLOAT4(1.0f, 1.0f, 1.0f, 1.0f), DirectX::XMFLOAT3(0.0f, 1.0f, 0.0f) },

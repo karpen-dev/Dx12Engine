@@ -13,8 +13,3 @@ profile:
   name: qodana.recommended
 include:
   - name: CheckDependencyLicenses
-exclude:
-  - name: All
-    paths:
-      - Dx12Engine/libs
-      - Dx12Engine/core/d3dx12.h

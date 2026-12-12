@@ -57,5 +57,23 @@
                 "CMAKE_BUILD_TYPE": "Release"
             }
         }
+    ],
+    "buildPresets": [
+        {
+            "name": "x64-debug-editor",
+            "configurePreset": "x64-debug",
+            "configuration": "Debug",
+            "targets": [
+                "Dx12Editor"
+            ]
+        },
+        {
+            "name": "x64-release-editor",
+            "configurePreset": "x64-release",
+            "configuration": "Release",
+            "targets": [
+                "Dx12Editor"
+            ]
+        }
     ]
 }

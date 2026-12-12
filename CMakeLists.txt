@@ -15,3 +15,4 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_subdirectory(Dx12Engine)
 add_subdirectory(Dx12Game)
+add_subdirectory(Dx12Editor)
